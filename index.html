@@ -172,6 +172,40 @@
 
     .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
 
+    .ticket-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--success-soft);
+      border: 1px solid #86efac;
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ticket-code {
+      font-size: 20px;
+      font-weight: 700;
+      color: #065f46;
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 9px;
+      border: 1px solid #6ee7b7;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
     .lookup-box {
       background: var(--wood-soft);
       border: 1px solid rgba(200, 162, 122, 0.45);
@@ -284,6 +318,8 @@
     .btn-print { background: #f1f5f9; color: #334155; }
     .btn-work { background: var(--info); color: #fff; }
     .btn-done { background: var(--success); color: #fff; }
+    .btn-delete { background: var(--danger-soft); color: var(--danger); }
+    .btn-delete:hover { background: var(--danger); color: #fff; }
 
     .empty {
       text-align: center; padding: 32px 16px; color: var(--muted);
@@ -310,7 +346,7 @@
     @media print {
       body { background: #fff; padding: 0; }
       .wrap { box-shadow: none; border: 0; max-width: 100%; }
-      .tabs, .lookup-box, .toolbar, .stats, .actions, .btn-submit { display: none !important; }
+      .tabs, .lookup-box, .toolbar, .stats, .actions, .btn-submit, .ticket-actions { display: none !important; }
     }
   </style>
 </head>
@@ -375,6 +411,22 @@
 
           <button class="btn-submit" id="btnSubmit" type="submit">ส่งใบแจ้งซ่อม</button>
         </form>
+
+        <!-- กล่องแสดงรหัสงานซ่อมหลังกดส่ง -->
+        <div id="ticketBox" class="ticket-box hidden">
+          <div class="ticket-top">
+            <div>
+              <div style="font-weight:700;color:#065f46;font-size:15px;">✅ ส่งใบแจ้งซ่อมเรียบร้อยแล้ว</div>
+              <div style="font-size:12.5px;color:#047857;margin-top:2px;">บันทึกรหัสนี้ไว้สำหรับตรวจสอบสถานะงานซ่อม</div>
+            </div>
+            <div id="ticketCode" class="ticket-code">-</div>
+          </div>
+          <div id="ticketSummary" style="font-size:13px;color:#1e293b;margin-top:10px;"></div>
+          <div class="ticket-actions">
+            <button type="button" class="btn-sm btn-link" onclick="copyTicketCode()">📋 คัดลอกรหัส</button>
+            <button type="button" class="btn-sm btn-done" onclick="goTrackWithTicket()">🔎 ไปหน้าตรวจสอบสถานะ</button>
+          </div>
+        </div>
       </div>
 
       <!-- หน้าตรวจสอบเลข ID / โหมดแอดมิน -->
@@ -382,7 +434,7 @@
         <div class="lookup-box">
           <label for="lookupId">ตรวจสอบสถานะงานด้วยเลข ID</label>
           <div class="lookup-row">
-            <input id="lookupId" placeholder="กรอกเลข ID เช่น REP-001" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupById();}" />
+            <input id="lookupId" placeholder="กรอกเลข ID เช่น REP-4821" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupById();}" />
             <button type="button" class="btn-primary-sm" onclick="lookupById()">ค้นหา ID</button>
             <button id="btnAdmin" type="button" class="btn-admin" onclick="toggleAdmin()">🔒 โหมดแอดมิน</button>
           </div>
@@ -438,6 +490,7 @@
     let isAdmin = false;
     let items = [];
     let hasSearchedId = false;
+    let lastTicketId = '';
     let selectedImg = { base64: '', name: '', mime: '' };
 
     function showToast(msg) {
@@ -454,6 +507,14 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function generateRepairId() {
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      return `REP-${yy}${mm}-${rand}`;
     }
 
     function switchView(name) {
@@ -544,24 +605,37 @@
       btn.disabled = true;
       btn.textContent = 'กำลังส่งใบแจ้งซ่อม...';
 
+      const repairId = generateRepairId();
+      const reporter = document.getElementById('reporter').value.trim();
+      const equipment = document.getElementById('equipment').value.trim();
+      const detail = document.getElementById('detail').value.trim();
+      const urgency = document.getElementById('urgency').value;
+
       try {
         const payload = {
           action: 'create',
-          reporter: document.getElementById('reporter').value.trim(),
+          id: repairId,
+          reporter,
           location: '-',
-          equipment: document.getElementById('equipment').value.trim(),
-          detail: document.getElementById('detail').value.trim(),
-          urgency: document.getElementById('urgency').value,
+          equipment,
+          detail,
+          urgency,
           imageBase64: selectedImg.base64,
           imageName: selectedImg.name,
           imageMime: selectedImg.mime
         };
 
         await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-        showToast('✅ ส่งใบแจ้งซ่อมเรียบร้อย ตรวจสอบเลข ID ได้ในกลุ่ม LINE OA');
+
+        lastTicketId = repairId;
+        document.getElementById('ticketCode').textContent = repairId;
+        document.getElementById('ticketSummary').innerHTML =
+          `<b>ผู้แจ้ง:</b> ${escapeHtml(reporter)} • <b>อุปกรณ์:</b> ${escapeHtml(equipment)} • <b>ความเร่งด่วน:</b> ${escapeHtml(urgency)}`;
+        document.getElementById('ticketBox').classList.remove('hidden');
+
+        showToast(`✅ ส่งงานแล้ว รหัส ${repairId}`);
         e.target.reset();
         clearPhoto();
-        switchView('track');
       } catch (err) {
         alert('ส่งไม่สำเร็จ: ' + err.message);
       } finally {
@@ -570,12 +644,30 @@
       }
     }
 
+    async function copyTicketCode() {
+      if (!lastTicketId) return;
+      try {
+        await navigator.clipboard.writeText(lastTicketId);
+        showToast('คัดลอกรหัส ' + lastTicketId + ' แล้ว');
+      } catch {
+        showToast('รหัสงาน: ' + lastTicketId);
+      }
+    }
+
+    async function goTrackWithTicket() {
+      if (!lastTicketId) return;
+      document.getElementById('lookupId').value = lastTicketId;
+      hasSearchedId = true;
+      switchView('track');
+      await fetchItems();
+    }
+
     async function fetchItems() {
       const area = document.getElementById('listArea');
       area.className = 'empty';
       area.textContent = 'กำลังโหลดรายการ...';
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
         const json = await res.json();
         items = json.data || [];
         if (isAdmin) {
@@ -596,11 +688,7 @@
         renderLookupResult();
         return;
       }
-      if (!items.length) {
-        await fetchItems();
-        return;
-      }
-      renderLookupResult();
+      await fetchItems();
     }
 
     function renderLookupResult() {
@@ -684,6 +772,7 @@
         <button class="btn-sm btn-print" onclick="window.print()">🖨️ พิมพ์</button>
         <button class="btn-sm btn-work" onclick="updateStatus('${escapeHtml(x.ID)}','กำลังซ่อม')">🔧 รับงาน / กำลังซ่อม</button>
         <button class="btn-sm btn-done" onclick="updateStatus('${escapeHtml(x.ID)}','เสร็จสิ้น')">✅ ปิดงาน</button>
+        <button class="btn-sm btn-delete" onclick="deleteRepair('${escapeHtml(x.ID)}')">🗑️ ลบ</button>
       ` : '';
 
       return `
@@ -724,6 +813,24 @@
         setTimeout(fetchItems, 1200);
       } catch (err) {
         alert('อัปเดตไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    async function deleteRepair(id) {
+      if (!confirm(`ยืนยันลบใบแจ้งซ่อมรหัส ${id} ออกจากระบบ?\n(ใช้สำหรับรายการแจ้งซ้ำหรือกดผิด)`)) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        items = items.filter(x => String(x.ID) !== String(id));
+        updateStats();
+        renderAdminList();
+        showToast(`ลบรายการ ${id} แล้ว`);
+        setTimeout(fetchItems, 1200);
+      } catch (err) {
+        alert('ลบไม่สำเร็จ: ' + err.message);
       }
     }
   </script>
