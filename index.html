@@ -4,212 +4,727 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบแจ้งซ่อมออนไลน์ - โรงพยาบาลสัตว์เลิศอานัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --primary: #0f766e; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 680px; margin: 0 auto; background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px rgba(15,23,42,.08); }
-    h1 { margin: 0 0 4px; font-size: 20px; color: var(--primary); }
-    .sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .tabs button { padding: 10px; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; background: #e2e8f0; }
-    .tabs button.active { background: var(--primary); color: #fff; }
-    label { display: block; margin-top: 12px; font-size: 13px; font-weight: 600; }
-    input, select, textarea { width: 100%; margin-top: 4px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    .btn { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn:disabled { background: #94a3b8; }
-    .hidden { display: none; }
-    .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
-    .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .b-wait { background: #fef3c7; color: #92400e; }
-    .b-work { background: #dbeafe; color: #1e40af; }
-    .b-done { background: #dcfce7; color: #166534; }
-    .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .actions button { border: 0; border-radius: 6px; padding: 6px 10px; color: #fff; font-size: 12px; cursor: pointer; }
-    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .toolbar input, .toolbar select { margin-top: 0; flex: 1; min-width: 140px; }
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #0d5e58;
+      --primary-soft: #e6f4f1;
+      --wood: #c8a27a;
+      --wood-soft: #f7f1ea;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --success: #059669;
+      --success-soft: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(180deg, var(--wood-soft) 0%, var(--bg) 260px);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(200, 162, 122, 0.25);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 20px 22px 18px;
+      border-bottom: 4px solid var(--wood);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .header p { margin: 2px 0 0; font-size: 12.5px; opacity: 0.9; }
+
+    .body { padding: 18px 20px 24px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs button {
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tabs button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    label .req { color: var(--danger); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    textarea { resize: vertical; min-height: 82px; }
+
+    .file-drop {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .file-drop:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .file-drop input { display: none; }
+
+    .preview-box { margin-top: 10px; position: relative; display: inline-block; }
+    .preview-box img { max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .preview-remove {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(15, 23, 42, 0.78); color: #fff; border: 0;
+      border-radius: 999px; width: 26px; height: 26px; cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 11px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .lookup-box {
+      background: var(--wood-soft);
+      border: 1px solid rgba(200, 162, 122, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .lookup-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .lookup-row input { flex: 1; min-width: 180px; }
+
+    .btn-primary-sm {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-admin {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-admin.on {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .stat-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .stat-num { font-size: 20px; font-weight: 700; }
+    .stat-label { font-size: 11.5px; color: var(--muted); }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .card.urgent-high { border-left: 4px solid var(--danger); }
+    .card.urgent-med { border-left: 4px solid var(--warn); }
+    .card.urgent-normal { border-left: 4px solid var(--primary); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-id { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .b-wait { background: var(--warn-soft); color: #92400e; }
+    .b-work { background: var(--info-soft); color: #1e40af; }
+    .b-done { background: var(--success-soft); color: #166534; }
+    .b-high { background: var(--danger-soft); color: #991b1b; }
+    .b-med { background: #ffedd5; color: #9a3412; }
+
+    .meta { font-size: 13px; color: #334155; line-height: 1.55; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .time-text { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm {
+      border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-link { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-print { background: #f1f5f9; color: #334155; }
+    .btn-work { background: var(--info); color: #fff; }
+    .btn-done { background: var(--success); color: #fff; }
+
+    .empty {
+      text-align: center; padding: 32px 16px; color: var(--muted);
+      background: #f8fafc; border-radius: 12px; border: 1px dashed var(--border);
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .body { padding: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { box-shadow: none; border: 0; max-width: 100%; }
+      .tabs, .lookup-box, .toolbar, .stats, .actions, .btn-submit { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>ระบบแจ้งซ่อมออนไลน์</h1>
-    <p class="sub">โรงพยาบาลสัตว์เลิศอานัน • บันทึกลง Google Sheets และแจ้งเตือนเข้า LINE OA</p>
-
-    <div class="tabs">
-      <button id="tabCreate" class="active" onclick="switchView('create')">แจ้งซ่อมใหม่</button>
-      <button id="tabTrack" onclick="switchView('track')">ติดตาม / จัดการงาน</button>
-    </div>
-
-    <div id="viewCreate">
-      <form onsubmit="handleCreate(event)">
-        <label>ชื่อผู้แจ้ง *</label>
-        <input id="reporter" required placeholder="เช่น ผู้ช่วยเวชภัณฑ์ / พนักงานเคาน์เตอร์" />
-
-        <label>จุด / ชั้น / ห้อง *</label>
-        <select id="location" required>
-          <option value="ชั้น 1 - เคาน์เตอร์ / รอตรวจ">ชั้น 1 - เคาน์เตอร์ / รอตรวจ</option>
-          <option value="ชั้น 2 - ห้องตรวจ / หัตถการ">ชั้น 2 - ห้องตรวจ / หัตถการ</option>
-          <option value="ชั้น 3 - ห้องแล็บ / เครื่องมือวินิจฉัย">ชั้น 3 - ห้องแล็บ / เครื่องมือวินิจฉัย</option>
-          <option value="ชั้น 4 - พักฟื้น / คลังพัสดุ">ชั้น 4 - พักฟื้น / คลังพัสดุ</option>
-          <option value="ภายนอก / ลานจอดรถ / ระบบน้ำ-ไฟ">ภายนอก / ลานจอดรถ / ระบบน้ำ-ไฟ</option>
-        </select>
-
-        <label>อุปกรณ์หรือระบบที่เสีย *</label>
-        <input id="equipment" required placeholder="เช่น เครื่องปรับอากาศ, เครื่องพิมพ์ฉลาก, ไฟส่องสว่าง" />
-
-        <label>รายละเอียดอาการ *</label>
-        <textarea id="detail" rows="3" required placeholder="ระบุอาการผิดปกติหรือรหัสครุภัณฑ์"></textarea>
-
-        <label>ระดับความเร่งด่วน</label>
-        <select id="urgency">
-          <option value="ปกติ">ปกติ</option>
-          <option value="ด่วน">ด่วน</option>
-          <option value="ด่วนมาก (กระทบงานคลินิก)">ด่วนมาก (กระทบงานคลินิก)</option>
-        </select>
-
-        <label>แนบรูปภาพประกอบ (ไม่บังคับ, สูงสุด ~2MB)</label>
-        <input id="photo" type="file" accept="image/*" />
-
-        <button class="btn" id="btnSubmit" type="submit">ส่งใบแจ้งซ่อม</button>
-      </form>
-    </div>
-
-    <div id="viewTrack" class="hidden">
-      <div class="toolbar">
-        <input id="searchBox" placeholder="ค้นหา ID, อุปกรณ์, จุด..." oninput="renderList()" />
-        <select id="filterStatus" onchange="renderList()">
-          <option value="">ทุกสถานะ</option>
-          <option value="รอดำเนินการ">รอดำเนินการ</option>
-          <option value="กำลังซ่อม">กำลังซ่อม</option>
-          <option value="เสร็จสิ้น">เสร็จสิ้น</option>
-        </select>
-        <button id="btnAdmin" onclick="toggleAdmin()" style="padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">🔒 โหมดช่าง</button>
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">🛠️</div>
+        <div>
+          <h1>ระบบแจ้งซ่อมออนไลน์</h1>
+          <p>โรงพยาบาลสัตว์เลิศอานัน • บันทึกลง Google Sheets & แจ้งเตือนเข้า LINE OA</p>
+        </div>
       </div>
-      <div id="listArea">กำลังโหลดรายการ...</div>
+    </div>
+
+    <div class="body">
+      <div class="tabs">
+        <button id="tabCreate" class="active" onclick="switchView('create')">➕ แจ้งซ่อมใหม่</button>
+        <button id="tabTrack" onclick="switchView('track')">🔎 ตรวจสอบเลข ID / แอดมิน</button>
+      </div>
+
+      <!-- หน้าแจ้งซ่อม -->
+      <div id="viewCreate">
+        <form onsubmit="handleCreate(event)">
+          <div class="form-grid">
+            <div>
+              <label>ชื่อผู้แจ้ง <span class="req">*</span></label>
+              <input id="reporter" required placeholder="เช่น ผู้ช่วยเวชภัณฑ์ / ชื่อเล่น" />
+            </div>
+
+            <div>
+              <label>ระดับความเร่งด่วน</label>
+              <select id="urgency">
+                <option value="ปกติ">🟢 ปกติ</option>
+                <option value="ด่วน">🟡 ด่วน</option>
+                <option value="ด่วนมาก (กระทบงานคลินิก)">🔴 ด่วนมาก (กระทบงานคลินิก)</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label>อุปกรณ์หรือระบบที่เสีย <span class="req">*</span></label>
+              <input id="equipment" required placeholder="เช่น แอร์, เครื่องพิมพ์ฉลาก, ไฟส่องสว่าง" />
+            </div>
+
+            <div class="full">
+              <label>รายละเอียดอาการ <span class="req">*</span></label>
+              <textarea id="detail" rows="3" required placeholder="ระบุอาการผิดปกติ ช่วงเวลาที่เริ่มเป็น หรือรหัสครุภัณฑ์"></textarea>
+            </div>
+
+            <div class="full">
+              <label>แนบรูปภาพประกอบ (ไม่บังคับ — ระบบย่อขนาดให้อัตโนมัติ)</label>
+              <div class="file-drop" onclick="document.getElementById('photo').click()">
+                <input id="photo" type="file" accept="image/*" onchange="handleFileSelect(event)" />
+                <div id="fileDropText">📷 แตะเพื่อเลือกรูปภาพ หรือถ่ายรูปจากมือถือ</div>
+              </div>
+              <div id="previewWrap" class="preview-box hidden">
+                <img id="previewImg" alt="ตัวอย่างรูปภาพ" />
+                <button type="button" class="preview-remove" onclick="clearPhoto()" title="ลบรูป">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-submit" id="btnSubmit" type="submit">ส่งใบแจ้งซ่อม</button>
+        </form>
+      </div>
+
+      <!-- หน้าตรวจสอบเลข ID / โหมดแอดมิน -->
+      <div id="viewTrack" class="hidden">
+        <div class="lookup-box">
+          <label for="lookupId">ตรวจสอบสถานะงานด้วยเลข ID</label>
+          <div class="lookup-row">
+            <input id="lookupId" placeholder="กรอกเลข ID เช่น REP-001" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupById();}" />
+            <button type="button" class="btn-primary-sm" onclick="lookupById()">ค้นหา ID</button>
+            <button id="btnAdmin" type="button" class="btn-admin" onclick="toggleAdmin()">🔒 โหมดแอดมิน</button>
+          </div>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+          <div class="stats">
+            <div class="stat-card active" data-st="" onclick="quickFilter('')">
+              <div class="stat-num" id="stAll">0</div>
+              <div class="stat-label">ทั้งหมด</div>
+            </div>
+            <div class="stat-card" data-st="รอดำเนินการ" onclick="quickFilter('รอดำเนินการ')">
+              <div class="stat-num" id="stWait" style="color:var(--warn);">0</div>
+              <div class="stat-label">รอดำเนินการ</div>
+            </div>
+            <div class="stat-card" data-st="กำลังซ่อม" onclick="quickFilter('กำลังซ่อม')">
+              <div class="stat-num" id="stWork" style="color:var(--info);">0</div>
+              <div class="stat-label">กำลังซ่อม</div>
+            </div>
+            <div class="stat-card" data-st="เสร็จสิ้น" onclick="quickFilter('เสร็จสิ้น')">
+              <div class="stat-num" id="stDone" style="color:var(--success);">0</div>
+              <div class="stat-label">เสร็จสิ้น</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input id="searchBox" placeholder="🔍 ค้นหา ID, อุปกรณ์, ผู้แจ้ง..." oninput="renderAdminList()" />
+            <select id="filterStatus" onchange="syncStatActive(); renderAdminList();">
+              <option value="">ทุกสถานะ</option>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังซ่อม">กำลังซ่อม</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+            </select>
+            <select id="filterUrgency" onchange="renderAdminList()">
+              <option value="">ทุกระดับ</option>
+              <option value="ด่วนมาก">ด่วนมาก</option>
+              <option value="ด่วน">ด่วน</option>
+              <option value="ปกติ">ปกติ</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listArea" class="empty">กรอกเลข ID เพื่อตรวจสอบสถานะ หรือเข้าสู่โหมดแอดมินเพื่อดูรายการทั้งหมด</div>
+      </div>
     </div>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxFGnD2h02TaA-GwgjpyYynNJLaORELEzh4EZcsFJzigt7QPjKzXf4cKsfG8RVC2_Plw/exec';
     const ADMIN_PIN = '2569';
     let isAdmin = false;
     let items = [];
+    let hasSearchedId = false;
+    let selectedImg = { base64: '', name: '', mime: '' };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function switchView(name) {
       document.getElementById('tabCreate').classList.toggle('active', name === 'create');
       document.getElementById('tabTrack').classList.toggle('active', name === 'track');
       document.getElementById('viewCreate').classList.toggle('hidden', name !== 'create');
       document.getElementById('viewTrack').classList.toggle('hidden', name !== 'track');
-      if (name === 'track') fetchItems();
+      if (name === 'track' && isAdmin) fetchItems();
     }
 
-    function toggleAdmin() {
-      if (isAdmin) { isAdmin = false; document.getElementById('btnAdmin').textContent = '🔒 โหมดช่าง'; renderList(); return; }
-      const pin = prompt('ใส่รหัส PIN ช่าง/แอดมิน:');
-      if (pin === ADMIN_PIN) { isAdmin = true; document.getElementById('btnAdmin').textContent = '🔓 ออกโหมดช่าง'; renderList(); }
-      else if (pin !== null) alert('รหัส PIN ไม่ถูกต้อง');
+    async function toggleAdmin() {
+      const btn = document.getElementById('btnAdmin');
+      if (isAdmin) {
+        isAdmin = false;
+        btn.textContent = '🔒 โหมดแอดมิน';
+        btn.classList.remove('on');
+        document.getElementById('adminPanel').classList.add('hidden');
+        renderLookupResult();
+        showToast('ออกจากโหมดแอดมินแล้ว');
+        return;
+      }
+      const pin = prompt('ใส่รหัส PIN ผู้ดูแลระบบ / แอดมิน:');
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        btn.textContent = '🔓 ออกโหมดแอดมิน';
+        btn.classList.add('on');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        showToast('เข้าสู่โหมดแอดมินเรียบร้อย');
+        await fetchItems();
+      } else if (pin !== null) {
+        alert('รหัส PIN ไม่ถูกต้อง');
+      }
     }
 
-    function readFileAsBase64(file) {
+    function compressImage(file, maxWidth = 1280, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const base64 = String(reader.result).split(',')[1] || '';
-          resolve({ base64, name: file.name, mime: file.type });
-        };
         reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(',')[1] || '',
+              name: (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg',
+              mime: 'image/jpeg'
+            });
+          };
+          img.src = reader.result;
+        };
         reader.readAsDataURL(file);
       });
+    }
+
+    async function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        document.getElementById('fileDropText').textContent = '⏳ กำลังเตรียมรูปภาพ...';
+        const compressed = await compressImage(file);
+        selectedImg = { base64: compressed.base64, name: compressed.name, mime: compressed.mime };
+        document.getElementById('previewImg').src = compressed.dataUrl;
+        document.getElementById('previewWrap').classList.remove('hidden');
+        document.getElementById('fileDropText').textContent = '✅ แนบรูปแล้ว (' + compressed.name + ') — แตะเพื่อเปลี่ยน';
+      } catch {
+        clearPhoto();
+        alert('ไม่สามารถอ่านไฟล์รูปนี้ได้ กรุณาลองเลือกไฟล์อื่น');
+      }
+    }
+
+    function clearPhoto() {
+      selectedImg = { base64: '', name: '', mime: '' };
+      document.getElementById('photo').value = '';
+      document.getElementById('previewWrap').classList.add('hidden');
+      document.getElementById('fileDropText').textContent = '📷 แตะเพื่อเลือกรูปภาพ หรือถ่ายรูปจากมือถือ';
     }
 
     async function handleCreate(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmit');
-      btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งใบแจ้งซ่อม...';
 
       try {
-        const fileInput = document.getElementById('photo');
-        let img = { base64: '', name: '', mime: '' };
-        if (fileInput.files && fileInput.files[0]) {
-          if (fileInput.files[0].size > 2.5 * 1024 * 1024) throw new Error('ไฟล์รูปใหญ่เกิน 2.5MB');
-          img = await readFileAsBase64(fileInput.files[0]);
-        }
-
         const payload = {
           action: 'create',
           reporter: document.getElementById('reporter').value.trim(),
-          location: document.getElementById('location').value,
+          location: '-',
           equipment: document.getElementById('equipment').value.trim(),
           detail: document.getElementById('detail').value.trim(),
           urgency: document.getElementById('urgency').value,
-          imageBase64: img.base64,
-          imageName: img.name,
-          imageMime: img.mime
+          imageBase64: selectedImg.base64,
+          imageName: selectedImg.name,
+          imageMime: selectedImg.mime
         };
 
         await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-        alert('ส่งใบแจ้งซ่อมเรียบร้อย ระบบกำลังแจ้งเตือนเข้า LINE OA');
+        showToast('✅ ส่งใบแจ้งซ่อมเรียบร้อย ตรวจสอบเลข ID ได้ในกลุ่ม LINE OA');
         e.target.reset();
+        clearPhoto();
         switchView('track');
       } catch (err) {
         alert('ส่งไม่สำเร็จ: ' + err.message);
       } finally {
-        btn.disabled = false; btn.textContent = 'ส่งใบแจ้งซ่อม';
+        btn.disabled = false;
+        btn.textContent = 'ส่งใบแจ้งซ่อม';
       }
     }
 
     async function fetchItems() {
       const area = document.getElementById('listArea');
+      area.className = 'empty';
       area.textContent = 'กำลังโหลดรายการ...';
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
         items = json.data || [];
-        renderList();
+        if (isAdmin) {
+          updateStats();
+          renderAdminList();
+        } else {
+          renderLookupResult();
+        }
       } catch {
-        area.innerHTML = '<p style="color:#b91c1c;">โหลดข้อมูลไม่สำเร็จ ตรวจ SCRIPT_URL และสิทธิ์ Web App (Anyone)</p>';
+        area.innerHTML = '<span style="color:#b91c1c;">โหลดข้อมูลไม่สำเร็จ ตรวจ SCRIPT_URL และสิทธิ์ Web App (Anyone)</span>';
       }
     }
 
-    function renderList() {
+    async function lookupById() {
+      const query = document.getElementById('lookupId').value.trim();
+      hasSearchedId = true;
+      if (!query) {
+        renderLookupResult();
+        return;
+      }
+      if (!items.length) {
+        await fetchItems();
+        return;
+      }
+      renderLookupResult();
+    }
+
+    function renderLookupResult() {
+      const area = document.getElementById('listArea');
+      const query = document.getElementById('lookupId').value.trim().toLowerCase();
+
+      if (!hasSearchedId || !query) {
+        area.className = 'empty';
+        area.textContent = 'กรอกเลข ID เพื่อตรวจสอบสถานะ หรือเข้าสู่โหมดแอดมินเพื่อดูรายการทั้งหมด';
+        return;
+      }
+
+      const matched = items.filter(x => String(x.ID || '').trim().toLowerCase() === query);
+      if (!matched.length) {
+        area.className = 'empty';
+        area.textContent = 'ไม่พบรายการที่ตรงกับเลข ID นี้ (ตรวจสอบตัวอักษรหรือรอข้อมูลอัปเดต)';
+        return;
+      }
+
+      area.className = '';
+      area.innerHTML = matched.map(x => renderCard(x, false)).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('stAll').textContent = items.length;
+      document.getElementById('stWait').textContent = items.filter(x => x.Status === 'รอดำเนินการ').length;
+      document.getElementById('stWork').textContent = items.filter(x => x.Status === 'กำลังซ่อม').length;
+      document.getElementById('stDone').textContent = items.filter(x => x.Status === 'เสร็จสิ้น').length;
+    }
+
+    function quickFilter(status) {
+      document.getElementById('filterStatus').value = status;
+      syncStatActive();
+      renderAdminList();
+    }
+
+    function syncStatActive() {
+      const val = document.getElementById('filterStatus').value;
+      document.querySelectorAll('.stat-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.st === val);
+      });
+    }
+
+    function renderAdminList() {
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
       const st = document.getElementById('filterStatus').value;
+      const ug = document.getElementById('filterUrgency').value;
       const area = document.getElementById('listArea');
 
       const filtered = items.filter(x => {
         const matchSt = !st || x.Status === st;
-        const text = `${x.ID} ${x.Equipment} ${x.Location} ${x.Reporter} ${x.Detail}`.toLowerCase();
-        return matchSt && (!q || text.includes(q));
+        const urgStr = String(x.Urgency || '');
+        const matchUg = !ug || (ug === 'ด่วน' ? urgStr.includes('ด่วน') && !urgStr.includes('ด่วนมาก') : urgStr.includes(ug));
+        const text = `${x.ID} ${x.Equipment} ${x.Reporter} ${x.Detail}`.toLowerCase();
+        return matchSt && matchUg && (!q || text.includes(q));
       });
 
-      if (!filtered.length) { area.innerHTML = '<p style="color:#64748b;">ไม่พบรายการแจ้งซ่อม</p>'; return; }
+      if (!filtered.length) {
+        area.className = 'empty';
+        area.textContent = 'ไม่พบรายการแจ้งซ่อมที่ตรงกับเงื่อนไข';
+        return;
+      }
 
-      area.innerHTML = filtered.map(x => {
-        const cls = x.Status === 'เสร็จสิ้น' ? 'b-done' : (x.Status === 'กำลังซ่อม' ? 'b-work' : 'b-wait');
-        const link = x.ImageLink ? `<div><a href="${x.ImageLink}" target="_blank">ดูรูปประกอบ</a></div>` : '';
-        const controls = isAdmin ? `
-          <div class="actions">
-            <button style="background:#2563eb;" onclick="updateStatus('${x.ID}','กำลังซ่อม')">รับงาน / กำลังซ่อม</button>
-            <button style="background:#059669;" onclick="updateStatus('${x.ID}','เสร็จสิ้น')">ปิดงาน (เสร็จสิ้น)</button>
-          </div>` : '';
-        return `
-          <div class="card">
-            <div class="top"><strong>${x.Equipment} (${x.ID})</strong><span class="badge ${cls}">${x.Status}</span></div>
-            <div style="font-size:13px;margin-top:6px;">
-              จุด: ${x.Location} • ผู้แจ้ง: ${x.Reporter} • เร่งด่วน: <b>${x.Urgency}</b><br/>
-              อาการ: ${x.Detail}<br/>
-              <span style="color:#64748b;">เวลา: ${x.Timestamp}</span>
+      area.className = '';
+      area.innerHTML = filtered.map(x => renderCard(x, true)).join('');
+    }
+
+    function renderCard(x, showAdminActions) {
+      const stCls = x.Status === 'เสร็จสิ้น' ? 'b-done' : (x.Status === 'กำลังซ่อม' ? 'b-work' : 'b-wait');
+      const urgStr = String(x.Urgency || '');
+      const cardUrg = urgStr.includes('ด่วนมาก') ? 'urgent-high' : (urgStr.includes('ด่วน') ? 'urgent-med' : 'urgent-normal');
+      const urgBadge = urgStr.includes('ด่วนมาก')
+        ? '<span class="badge b-high">ด่วนมาก</span>'
+        : (urgStr.includes('ด่วน') ? '<span class="badge b-med">ด่วน</span>' : '');
+
+      const link = x.ImageLink
+        ? `<a class="btn-sm btn-link" href="${escapeHtml(x.ImageLink)}" target="_blank">🖼️ ดูรูปประกอบ</a>`
+        : '';
+
+      const controls = showAdminActions ? `
+        <button class="btn-sm btn-print" onclick="window.print()">🖨️ พิมพ์</button>
+        <button class="btn-sm btn-work" onclick="updateStatus('${escapeHtml(x.ID)}','กำลังซ่อม')">🔧 รับงาน / กำลังซ่อม</button>
+        <button class="btn-sm btn-done" onclick="updateStatus('${escapeHtml(x.ID)}','เสร็จสิ้น')">✅ ปิดงาน</button>
+      ` : '';
+
+      return `
+        <div class="card ${cardUrg}">
+          <div class="card-top">
+            <div>
+              <div class="card-title">${escapeHtml(x.Equipment)}</div>
+              <div class="card-id">รหัสงาน: ${escapeHtml(x.ID)}</div>
             </div>
-            ${link}${controls}
-          </div>`;
-      }).join('');
+            <div class="badges">
+              ${urgBadge}
+              <span class="badge ${stCls}">${escapeHtml(x.Status)}</span>
+            </div>
+          </div>
+          <div class="meta">
+            <b>ผู้แจ้ง:</b> ${escapeHtml(x.Reporter)}<br/>
+            <b>อาการ:</b> ${escapeHtml(x.Detail)}
+          </div>
+          <div class="card-footer">
+            <div class="time-text">🕒 ${escapeHtml(x.Timestamp)}</div>
+            <div class="actions">
+              ${link}
+              ${controls}
+            </div>
+          </div>
+        </div>`;
     }
 
     async function updateStatus(id, newStatus) {
-      if (!confirm(`เปลี่ยนสถานะ ${id} เป็น "${newStatus}" และแจ้งเตือนเข้า LINE?`)) return;
-      await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'update', id, newStatus }) });
-      setTimeout(fetchItems, 1200);
+      if (!confirm(`เปลี่ยนสถานะ ${id} เป็น "${newStatus}" และแจ้งเตือนเข้า LINE OA?`)) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'update', id, newStatus })
+        });
+        showToast(`อัปเดต ${id} เป็น "${newStatus}" แล้ว`);
+        setTimeout(fetchItems, 1200);
+      } catch (err) {
+        alert('อัปเดตไม่สำเร็จ: ' + err.message);
+      }
     }
   </script>
 </body>
